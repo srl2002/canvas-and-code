@@ -2,7 +2,7 @@
 
 > *Where numbers meet brushstrokes.*
 
-A personal portfolio website for **Surabhi Lambe** — Senior Model Validation Analyst at Deutsche Bank and canvas painter. Built with pure HTML, CSS, and vanilla JavaScript. No frameworks, no dependencies, no build steps.
+A personal portfolio website for **Surabhi Lambe** — Senior Risk Analyst (Model Risk Management) at Deutsche Bank and canvas painter. Built with pure HTML, CSS, and vanilla JavaScript. No frameworks, no dependencies, no build steps.
 
 **Live site:** [srl2002.github.io/canvas-and-code](https://srl2002.github.io/canvas-and-code/)
 
