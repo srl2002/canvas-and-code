@@ -58,17 +58,17 @@
     <div class="hero-grid">
 
       <div class="hero-text">
-        <div class="hero-greeting">Hello, I'm</div>
-        <h1 class="hero-name">Surabhi<br><em>Lambe</em></h1>
-        <p class="hero-tagline">Senior Analyst by day, artist by soul — finding poetry in data and precision in brushstrokes. IIT Jodhpur alumna navigating the worlds of model risk and canvas painting with equal passion.</p>
-        <div class="hero-tags">
+        <div class="hero-greeting hero-rise" style="--i:0">Hello, I'm</div>
+        <h1 class="hero-name"><span class="hero-line" style="--i:1">Surabhi</span><br><em class="hero-line" style="--i:2">Lambe</em></h1>
+        <p class="hero-tagline hero-rise" style="--i:4">Senior Analyst by day, artist by soul — finding poetry in data and precision in brushstrokes. IIT Jodhpur alumna navigating the worlds of model risk and canvas painting with equal passion.</p>
+        <div class="hero-tags hero-rise" style="--i:5">
           <span class="hero-tag">🏦 Deutsche Bank</span>
           <span class="hero-tag">🎓 IIT Jodhpur</span>
           <span class="hero-tag">🎨 Canvas Painter</span>
           <span class="hero-tag">📊 Model Risk · CCAR</span>
           <span class="hero-tag">🤖 ML · Python · R</span>
         </div>
-        <div class="hero-actions">
+        <div class="hero-actions hero-rise" style="--i:6">
           <a href="#gallery" class="btn-primary">View My Art ↓</a>
           <a href="#contact" class="btn-secondary">Let's Connect</a>
         </div>
@@ -225,7 +225,11 @@
         2. Inside .art-img, add: <img src="images/art1.jpg" alt="Title">
         3. Delete the .art-mock div for that card
 
-      To make a card span 2 columns (featured): add class "featured"
+      Layout is a masonry wall: once a real <img> is added, the card
+      takes the painting's natural shape. Until then, the ratio-* class
+      on .art-img sets the placeholder shape:
+        ratio-portrait (4:5) / ratio-tall (2:3) / ratio-square / ratio-land (4:3)
+      Class "featured" gives a card a subtle highlight frame.
       ════════════════════════════════════════════════════
     -->
     <div class="gallery-grid">
@@ -235,7 +239,7 @@
            data-medium="canvas"
            data-title="InterIIT Canvas — IIT Kharagpur 2024"
            data-desc="My entry for the InterIIT Cultural Meet Canvas Painting Competition at IIT Kharagpur, 2024 — representing IIT Jodhpur. Add your description of the theme, your inspiration, and what the piece means to you.">
-        <div class="art-img art-color-1">
+        <div class="art-img art-color-1 ratio-portrait">
           <!-- Add image: <img src="images/iit-kgp-2024.jpg" alt="InterIIT 2024"> -->
           <div class="art-mock">
             <div class="art-mock-circle"></div>
@@ -257,7 +261,7 @@
            data-medium="canvas"
            data-title="InterIIT Canvas — IIT Madras 2023"
            data-desc="My canvas entry at the InterIIT Cultural Meet at IIT Madras, 2023 — representing IIT Jodhpur. Add your description of the piece here.">
-        <div class="art-img art-color-2">
+        <div class="art-img art-color-2 ratio-land">
           <!-- Add image: <img src="images/iit-madras-2023.jpg" alt="InterIIT 2023"> -->
           <div class="art-mock">
             <div class="art-mock-circle"></div>
@@ -279,7 +283,7 @@
            data-medium="acrylic"
            data-title="Untitled Acrylic No. 1"
            data-desc="Add your description — the medium, the story, the feeling you wanted to convey.">
-        <div class="art-img art-color-3">
+        <div class="art-img art-color-3 ratio-tall">
           <!-- Add image: <img src="images/acrylic1.jpg" alt="Acrylic No. 1"> -->
           <div class="art-mock">
             <div class="art-mock-circle"></div>
@@ -301,7 +305,7 @@
            data-medium="watercolour"
            data-title="Watercolour Study No. 1"
            data-desc="Add your description here.">
-        <div class="art-img art-color-4">
+        <div class="art-img art-color-4 ratio-square">
           <!-- Add image: <img src="images/watercolour1.jpg" alt="Watercolour No. 1"> -->
           <div class="art-mock">
             <div class="art-mock-circle"></div>
@@ -323,7 +327,7 @@
            data-medium="sketch"
            data-title="Sketch Study No. 1"
            data-desc="Add your description here.">
-        <div class="art-img art-color-5">
+        <div class="art-img art-color-5 ratio-portrait">
           <!-- Add image: <img src="images/sketch1.jpg" alt="Sketch No. 1"> -->
           <div class="art-mock">
             <div class="art-mock-circle"></div>
@@ -345,7 +349,7 @@
            data-medium="canvas"
            data-title="Canvas No. 3"
            data-desc="Add your description here.">
-        <div class="art-img art-color-6">
+        <div class="art-img art-color-6 ratio-land">
           <!-- Add image: <img src="images/canvas3.jpg" alt="Canvas No. 3"> -->
           <div class="art-mock">
             <div class="art-mock-circle"></div>

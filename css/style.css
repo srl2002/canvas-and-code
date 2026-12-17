@@ -589,3 +589,167 @@ footer { background: var(--bg-dark); color: rgba(255,255,255,.7); padding: 48px 
   .blog-modal-body   { padding: 0 24px 32px; }
   .blog-modal-divider { margin: 0 24px 24px; }
 }
+
+
+/* ============================================================
+   CREATIVE LAYER — hero entrance, masonry gallery, brushstrokes
+   ============================================================ */
+:root {
+  --ease-out:  cubic-bezier(.22, 1, .36, 1);
+  --ease-ink:  cubic-bezier(.65, 0, .35, 1);
+  --hero-step: 110ms;
+  /* hand-painted shapes used as masks */
+  --ink-blob: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 18c22 0 30 16 48 22s34 10 36 34-14 30-10 50 8 42-14 52-30-6-50 4-34 26-56 14-14-32-30-44-38-14-36-40 20-30 26-50 6-42 26-48 40 6 60 6z'/%3E%3Ccircle cx='172' cy='28' r='9'/%3E%3Ccircle cx='186' cy='52' r='4'/%3E%3Ccircle cx='24' cy='162' r='7'/%3E%3Ccircle cx='40' cy='184' r='3'/%3E%3C/svg%3E");
+  --brush-stroke: url("data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 24' preserveAspectRatio='none'%3E%3Cpath d='M4 15C40 8 90 6 140 8c40 1 74-1 96-3 2 3-2 6-10 7-36 3-86 4-130 5-36 1-68 2-88 2-5 0-7-2-4-4z'/%3E%3Cpath d='M30 19c40-1 90-2 150-4l-150 6z' opacity='.5'/%3E%3C/svg%3E");
+}
+
+/* ── HERO: staggered entrance ────────────────────────────── */
+@keyframes heroRise {
+  from { opacity: 0; transform: translateY(18px); filter: blur(6px); }
+  to   { opacity: 1; transform: none;             filter: blur(0); }
+}
+@keyframes heroWipe {
+  from { clip-path: inset(-15% 100% -25% -5%); transform: translateX(-12px); }
+  to   { clip-path: inset(-15% -10% -25% -5%); transform: none; }
+}
+@keyframes greetingLine { from { width: 0; } to { width: 32px; } }
+
+.hero-rise {
+  opacity: 0;
+  animation: heroRise .9s var(--ease-out) forwards;
+  animation-delay: calc(var(--i, 0) * var(--hero-step) + 150ms);
+}
+.hero-greeting::before { animation: greetingLine .8s var(--ease-out) .2s both; }
+.hero-line {
+  display: inline-block;
+  clip-path: inset(-15% 100% -25% -5%);
+  animation: heroWipe 1.1s var(--ease-ink) forwards;
+  animation-delay: calc(var(--i, 0) * 180ms + 150ms);
+}
+
+/* ── HERO: ink-reveal photo + watercolour wash ───────────── */
+@keyframes inkReveal {
+  from { -webkit-mask-size: 0% 0%;     mask-size: 0% 0%; }
+  to   { -webkit-mask-size: 420% 420%; mask-size: 420% 420%; }
+}
+@keyframes washIn {
+  from { opacity: 0; transform: scale(.7) rotate(-8deg); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes washMorph {
+  0%, 100% { border-radius: 42% 58% 63% 37% / 41% 44% 56% 59%; }
+  50%      { border-radius: 58% 42% 38% 62% / 55% 38% 62% 45%; }
+}
+@keyframes cardPop {
+  from { opacity: 0; transform: translateY(14px) scale(.92); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes bgBreathe {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50%      { transform: translate(-2%, 1.5%) scale(1.06); }
+}
+
+.hero-photo-frame::before {
+  content: '';
+  position: absolute;
+  inset: -36px -28px -24px -40px;
+  z-index: -1;
+  background:
+    radial-gradient(closest-side at 35% 40%, rgba(128,144,184,.45), transparent),
+    radial-gradient(closest-side at 65% 65%, rgba(232,228,216,.95), transparent);
+  filter: blur(18px);
+  opacity: 0;
+  animation:
+    washIn 1.4s var(--ease-out) .25s forwards,
+    washMorph 14s ease-in-out 1.6s infinite;
+}
+.hero-photo-placeholder {
+  -webkit-mask-image: var(--ink-blob);  mask-image: var(--ink-blob);
+  -webkit-mask-repeat: no-repeat;       mask-repeat: no-repeat;
+  -webkit-mask-position: 50% 50%;       mask-position: 50% 50%;
+  -webkit-mask-size: 0% 0%;             mask-size: 0% 0%;
+  animation: inkReveal 1.6s var(--ease-ink) .35s forwards;
+}
+.hero-deco-card { opacity: 0; animation: cardPop .8s var(--ease-out) forwards; }
+.hero-deco-card.card-2 { animation-delay: 1.25s; }
+.hero-deco-card.card-1 { animation-delay: 1.45s; }
+.hero-bg { animation: bgBreathe 24s ease-in-out infinite; }
+
+/* ── SECTION TITLES: brushstroke underline ───────────────── */
+.section-title::after {
+  content: '';
+  display: block;
+  width: min(70%, 220px);
+  height: 12px;
+  margin: 10px 0 0 -4px;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-mid) 70%, rgba(208,213,232,.9));
+  -webkit-mask: var(--brush-stroke) no-repeat center / 100% 100%;
+          mask: var(--brush-stroke) no-repeat center / 100% 100%;
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 1.1s var(--ease-ink) .35s;
+}
+.text-center .section-title::after { margin: 10px auto 0; width: min(40%, 200px); }
+.visible .section-title::after { clip-path: inset(0 0 0 0); }
+
+/* ── GALLERY: masonry wall ───────────────────────────────── */
+.gallery-grid { display: block; columns: 3 260px; column-gap: 24px; }
+.art-card {
+  display: block;
+  width: 100%;
+  margin-bottom: 24px;
+  break-inside: avoid;
+  -webkit-column-break-inside: avoid;
+}
+.art-card[hidden] { display: none; }
+.art-card.featured { grid-column: auto; box-shadow: 0 0 0 1px var(--accent-light), var(--shadow-md); }
+.art-card.featured .art-info { border-top: 2px solid var(--accent-light); }
+
+.art-img.ratio-portrait,
+.art-card.featured .art-img.ratio-portrait { aspect-ratio: 4 / 5; }
+.art-img.ratio-tall   { aspect-ratio: 2 / 3; }
+.art-img.ratio-square { aspect-ratio: 1 / 1; }
+.art-img.ratio-land   { aspect-ratio: 4 / 3; }
+/* real artwork keeps its own proportions */
+.art-img:has(img),
+.art-card.featured .art-img:has(img) { aspect-ratio: auto; display: block; }
+.art-img:has(img) img { height: auto; }
+
+/* sliding pill behind the active filter */
+.gallery-filter { position: relative; }
+.filter-btn { position: relative; z-index: 1; }
+.filter-btn.active { background: transparent; border-color: transparent; }
+.filter-pill {
+  position: absolute; z-index: 0;
+  top: 0; left: 0; height: 0; width: 0;
+  background: var(--accent-primary);
+  border-radius: 50px;
+  transition: transform .5s var(--ease-out), width .5s var(--ease-out), height .5s var(--ease-out);
+  pointer-events: none;
+}
+
+/* ── GALLERY: view transitions (filter reflow + lightbox) ── */
+::view-transition-group(*) { animation-duration: .55s; animation-timing-function: var(--ease-out); }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: .35s; }
+.lightbox-img .art-overlay { display: none; }
+.lightbox-img:has(img) { aspect-ratio: auto; background: #11141f; }
+.lightbox-img:has(img) img { width: 100%; height: auto; max-height: 70vh; object-fit: contain; }
+.lightbox.vt .lightbox-inner { animation: none; }
+
+@media (max-width: 1024px) { .gallery-grid { columns: 2; } }
+@media (max-width: 768px)  { .gallery-grid { columns: 1; } }
+
+/* ── REDUCED MOTION ──────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise, .hero-line, .hero-deco-card, .hero-photo-frame::before, .hero-greeting::before, .hero-bg {
+    animation: none !important;
+    opacity: 1; transform: none; filter: none; clip-path: none;
+  }
+  .hero-greeting::before { width: 32px; }
+  .hero-photo-frame::before { opacity: 1; }
+  .hero-photo-placeholder { animation: none; -webkit-mask-image: none; mask-image: none; }
+  .section-title::after { transition: none; clip-path: none; }
+  .fade-in { transform: none; transition: opacity .4s ease; }
+  .filter-pill { transition: none; }
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
