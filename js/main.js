@@ -100,7 +100,11 @@ function closeBlogReader() {
    ART GALLERY LIGHTBOX
    ══════════════════════════════════════════════════════════ */
 
-function openLightbox(card) {
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+const canMorph = () => typeof document.startViewTransition === 'function' && !reduceMotion.matches;
+let lightboxCard = null; // card the lightbox was opened from
+
+function fillLightbox(card) {
   const title  = card.dataset.title  || 'Untitled';
   const medium = card.dataset.medium || '';
   const desc   = card.dataset.desc   || '';
@@ -115,17 +119,60 @@ function openLightbox(card) {
   lbImg.innerHTML = '';
   if (artImgEl) {
     const clone = artImgEl.cloneNode(true);
-    clone.style.cssText = 'width:100%;height:100%;aspect-ratio:16/10;';
+    clone.style.cssText = artImgEl.querySelector('img')
+      ? 'width:100%;'
+      : 'width:100%;height:100%;aspect-ratio:16/10;';
     lbImg.appendChild(clone);
   }
+}
 
-  document.getElementById('lightbox').classList.add('open');
-  document.body.style.overflow = 'hidden';
+/* Opening and closing morph the painting between its spot in the
+   grid and the lightbox (View Transitions API). Browsers without it
+   fall back to the plain fade/scale. */
+function openLightbox(card) {
+  const lightbox = document.getElementById('lightbox');
+  const lbImg    = document.getElementById('lightbox-img');
+  const src      = card.querySelector('.art-img');
+  lightboxCard   = card;
+
+  const show = () => {
+    fillLightbox(card);
+    lightbox.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  };
+
+  if (!canMorph() || !src) { lightbox.classList.remove('vt'); show(); return; }
+
+  lightbox.classList.add('vt');
+  src.style.viewTransitionName = 'art-active';
+  const t = document.startViewTransition(() => {
+    show();
+    src.style.viewTransitionName = '';
+    lbImg.style.viewTransitionName = 'art-active';
+  });
+  t.finished.finally(() => { lbImg.style.viewTransitionName = ''; });
 }
 
 function closeLightbox() {
-  document.getElementById('lightbox').classList.remove('open');
-  document.body.style.overflow = '';
+  const lightbox = document.getElementById('lightbox');
+  if (!lightbox.classList.contains('open')) return;
+  const lbImg = document.getElementById('lightbox-img');
+  const src   = lightboxCard && lightboxCard.querySelector('.art-img');
+
+  const hide = () => {
+    lightbox.classList.remove('open');
+    document.body.style.overflow = '';
+  };
+
+  if (!canMorph() || !src || lightboxCard.hidden) { hide(); return; }
+
+  lbImg.style.viewTransitionName = 'art-active';
+  const t = document.startViewTransition(() => {
+    hide();
+    lbImg.style.viewTransitionName = '';
+    src.style.viewTransitionName = 'art-active';
+  });
+  t.finished.finally(() => { src.style.viewTransitionName = ''; });
 }
 
 /* ══════════════════════════════════════════════════════════
@@ -174,20 +221,47 @@ document.addEventListener('DOMContentLoaded', function () {
   }, { threshold: 0.08, rootMargin: '0px 0px -30px 0px' });
   document.querySelectorAll('.fade-in').forEach(el => fadeObs.observe(el));
 
-  /* ── Gallery filter ── */
+  /* ── Gallery filter ──
+     Non-matching works are removed and the wall re-flows; with View
+     Transitions each card glides to its new spot. A pill slides
+     behind the active filter button. */
   const filterBtns = document.querySelectorAll('.filter-btn');
   const artCards   = document.querySelectorAll('.art-card');
+  const filterRow  = document.querySelector('.gallery-filter');
+
+  const pill = document.createElement('span');
+  pill.className = 'filter-pill';
+  pill.setAttribute('aria-hidden', 'true');
+  filterRow.prepend(pill);
+  const movePill = () => {
+    const active = filterRow.querySelector('.filter-btn.active');
+    if (!active) return;
+    pill.style.width     = active.offsetWidth + 'px';
+    pill.style.height    = active.offsetHeight + 'px';
+    pill.style.transform = `translate(${active.offsetLeft}px, ${active.offsetTop}px)`;
+  };
+  movePill();
+  window.addEventListener('resize', movePill);
+  document.fonts && document.fonts.ready.then(movePill);
+
   filterBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       filterBtns.forEach(b => b.classList.remove('active'));
       btn.classList.add('active');
+      movePill();
       const f = btn.dataset.filter;
-      artCards.forEach(card => {
-        const show = f === 'all' || card.dataset.medium === f;
-        card.style.opacity       = show ? '1' : '0.2';
-        card.style.transform     = show ? '' : 'scale(0.97)';
-        card.style.pointerEvents = show ? '' : 'none';
+      const apply = () => artCards.forEach(card => {
+        card.hidden = !(f === 'all' || card.dataset.medium === f);
+        if (!card.hidden) card.classList.add('visible'); // skip fade-in for revealed cards
       });
+      if (!canMorph()) { apply(); return; }
+      // name the cards only for this transition, so they don't float
+      // above the lightbox overlay in other transitions
+      const setNames = on => artCards.forEach((card, i) => {
+        card.style.viewTransitionName = on ? 'art-card-' + i : '';
+      });
+      setNames(true);
+      document.startViewTransition(apply).finished.finally(() => setNames(false));
     });
   });
 
