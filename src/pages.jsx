@@ -1,5 +1,6 @@
 // The written pages: each section is an open spread of the same journal.
 import { useMemo, useState } from 'react';
+import { Cover } from './covers.jsx';
 import { Theme } from '@astryxdesign/core/theme';
 import { neutralTheme } from '@astryxdesign/theme-neutral/built';
 import { SegmentedControl, SegmentedControlItem } from '@astryxdesign/core/SegmentedControl';
@@ -24,7 +25,6 @@ const Lines = ({ items }) => (
     ))}
   </ul>
 );
-const halves = (list) => [list.filter((_, i) => i % 2 === 0), list.filter((_, i) => i % 2)];
 
 const Paper = ({ children }) => (
   <Theme theme={neutralTheme} mode="light">
@@ -105,58 +105,52 @@ export function About({ about }) {
   );
 }
 
-function Painting({ p, onOpen }) {
-  const picture = p.image ? (
-    <button type="button" className="mount" onClick={onOpen} aria-label={`Look closer at ${p.title}`}>
-      <img src={p.image} alt={p.alt || p.title} loading="lazy" decoding="async" />
-    </button>
-  ) : (
-    <div className="mount empty">
-      <span>Photo coming soon</span>
-    </div>
-  );
-  return (
-    <article className="painting">
+function Category({ group, onOpen }) {
+  const { category, cover, pieces } = group;
+  const card = (note, picture) => (
+    <>
       {picture}
-      <Heading level={3}>{p.title}</Heading>
-      <p className="when">
-        {p.medium}, {p.year}
-      </p>
-      <Text as="p" display="block">
-        {p.story}
-      </Text>
-    </article>
+      <span className="caption">
+        <Heading level={3}>{category}</Heading>
+        <span>{note}</span>
+      </span>
+    </>
+  );
+  if (!pieces.length) return <div className="mount">{card('Photos coming soon', <Cover name={cover} />)}</div>;
+  const [first] = pieces;
+  return (
+    <button type="button" className="mount" onClick={onOpen}>
+      {card(
+        pieces.length === 1 ? 'See it larger' : `See all ${pieces.length}`,
+        <img src={first.image} alt={first.title} loading="lazy" decoding="async" />,
+      )}
+    </button>
   );
 }
 
-export function Paintings({ paintings, instagram }) {
-  const mediums = useMemo(() => [...new Set(paintings.map((p) => p.medium))], [paintings]),
-    [only, setOnly] = useState('All'),
-    [open, setOpen] = useState(null);
-  const [left, right] = halves(paintings.filter((p) => only === 'All' || p.medium === only)),
-    wall = (list) => list.map((p) => <Painting key={p.title} p={p} onOpen={() => setOpen(p)} />);
+export function Art({ art, instagram }) {
+  const [open, setOpen] = useState(null),
+    half = Math.ceil(art.length / 2);
+  const cards = (list) => (
+    <div className="covers">
+      {list.map((g) => (
+        <Category key={g.category} group={g} onOpen={() => setOpen(g)} />
+      ))}
+    </div>
+  );
   return (
     <Spread
       id="gallery"
-      label="Paintings"
+      label="Art"
       left={
         <>
-          <Title ink="#8a63d8">Paintings</Title>
-          {mediums.length > 1 && (
-            <div className="filter">
-              <SegmentedControl label="Medium" value={only} onChange={setOnly}>
-                {['All', ...mediums].map((m) => (
-                  <SegmentedControlItem key={m} value={m} label={m} />
-                ))}
-              </SegmentedControl>
-            </div>
-          )}
-          {wall(left)}
+          <Title ink="#8a63d8">Art</Title>
+          {cards(art.slice(0, half))}
         </>
       }
       right={
         <>
-          {wall(right)}
+          {cards(art.slice(half))}
           <p className="more">
             More of my work is on Instagram at{' '}
             <Link href={instagram} isExternalLink>
@@ -167,11 +161,17 @@ export function Paintings({ paintings, instagram }) {
           <Dialog isOpen={!!open} onOpenChange={(v) => v || setOpen(null)} width="min(960px, 94vw)" maxHeight="92vh" padding={6} className="reader">
             {open && (
               <>
-                <DialogHeader title={open.title} subtitle={`${open.medium}, ${open.year}`} onOpenChange={() => setOpen(null)} />
-                <img className="closer" src={open.image} alt={open.alt || open.title} />
-                <Text as="p" display="block">
-                  {open.story}
-                </Text>
+                <DialogHeader title={open.category} onOpenChange={() => setOpen(null)} />
+                {open.pieces.map((p) => (
+                  <figure className="piece" key={p.image}>
+                    <img src={p.image} alt={p.alt || p.title} />
+                    <figcaption>
+                      <strong>{p.title}</strong>
+                      {p.year && `, ${p.year}`}
+                      {p.story && <p>{p.story}</p>}
+                    </figcaption>
+                  </figure>
+                ))}
               </>
             )}
           </Dialog>
@@ -199,80 +199,62 @@ function Job({ job }) {
 
 export function Resume({ site }) {
   const [now, ...before] = site.jobs;
+  const block = (title, children) => (
+    <div className="block">
+      <Heading level={3}>{title}</Heading>
+      {children}
+    </div>
+  );
+  const words = (list) => (
+    <ul className="words">
+      {list.map((x) => (
+        <li key={x}>{x}</li>
+      ))}
+    </ul>
+  );
   return (
-    <>
-      <Spread
-        id="resume"
-        label="Resume"
-        left={
-          <>
-            <Title ink="#3c6fe0">Resume</Title>
-            <Job job={now} />
-          </>
-        }
-        right={
-          <>
-            {before.map((j) => (
-              <Job key={j.title} job={j} />
-            ))}
-            <div className="block">
-              <Heading level={3}>Education</Heading>
-              <ul className="school">
-                {site.education.map((e) => (
-                  <li key={e.title}>
-                    <strong>{e.title}</strong>
-                    <span>{e.result}</span>
-                    <span>{e.place}</span>
-                    <span>{e.dates}</span>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </>
-        }
-      />
-      <Spread
-        id="skills"
-        label="Skills and achievements"
-        left={
-          <>
-            <div className="block">
-              <Heading level={3}>Technical skills</Heading>
-              {site.skills.map((s) => (
-                <div key={s.heading}>
-                  <Heading level={4}>{s.heading}</Heading>
-                  <ul className="words">
-                    {s.list.map((x) => (
-                      <li key={x}>{x}</li>
-                    ))}
-                  </ul>
-                </div>
+    <Spread
+      id="resume"
+      label="Resume"
+      left={
+        <>
+          <Title ink="#3c6fe0">Resume</Title>
+          <Job job={now} />
+        </>
+      }
+      right={
+        <>
+          {before.map((j) => (
+            <Job key={j.title} job={j} />
+          ))}
+          {block(
+            'Education',
+            <ul className="school">
+              {site.education.map((e) => (
+                <li key={e.title}>
+                  <strong>{e.title}</strong>
+                  <span>{e.result}</span>
+                  <span>{e.place}</span>
+                  <span>{e.dates}</span>
+                </li>
               ))}
-            </div>
-            <div className="block">
-              <Heading level={3}>Certifications</Heading>
-              <Lines items={site.certifications} />
-            </div>
-          </>
-        }
-        right={
-          <>
-            <div className="block">
-              <Heading level={3}>Achievements</Heading>
-              <Lines items={site.achievements} />
-            </div>
-            <div className="block">
-              <Heading level={3}>Relevant coursework</Heading>
-              <ul className="words">
-                {site.coursework.map((x) => (
-                  <li key={x}>{x}</li>
-                ))}
-              </ul>
-            </div>
-          </>
-        }
-      />
-    </>
+            </ul>,
+          )}
+          {block(
+            'Technical skills',
+            site.skills.map((s) => (
+              <div key={s.heading}>
+                <Heading level={4}>{s.heading}</Heading>
+                {words(s.list)}
+              </div>
+            )),
+          )}
+          {block('Coursework', words(site.coursework))}
+          {block('Certifications', <Lines items={site.certifications} />)}
+          {block('Achievements', <Lines items={site.achievements} />)}
+        </>
+      }
+    />
   );
 }
 

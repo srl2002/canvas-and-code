@@ -5,7 +5,7 @@ import { TopNav, TopNavHeading, TopNavItem } from '@astryxdesign/core/TopNav';
 import { MobileNav } from '@astryxdesign/core/MobileNav';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Journey } from './journey.jsx';
-import { About, Paintings, Resume, Projects, Blog, Contact } from './pages.jsx';
+import { About, Art, Resume, Projects, Blog, Contact } from './pages.jsx';
 import { goTo } from './scroll.js';
 
 const NAV = [
@@ -29,7 +29,7 @@ export function App({ site, posts }) {
     const seen = new IntersectionObserver(
       (list) =>
         list.forEach((e) => {
-          if (e.isIntersecting) setHere(e.target.id === 'skills' ? 'resume' : e.target.id);
+          if (e.isIntersecting) setHere(e.target.id);
         }),
       { rootMargin: '-45% 0px -50% 0px' },
     );
@@ -82,7 +82,7 @@ export function App({ site, posts }) {
           <Journey site={site} />
           <div className="pages">
             <About about={site.about} />
-            <Paintings paintings={site.paintings} instagram={site.links.Instagram} />
+            <Art art={site.art} instagram={site.links.Instagram} />
             <Resume site={site} />
             <Projects projects={site.projects} />
             <Blog posts={posts} />

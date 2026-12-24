@@ -10,25 +10,21 @@ No tools needed. Edit one of these two files (GitHub's pencil button works), sav
 
 | To change | Edit |
 |---|---|
-| Intro, places, about, paintings, resume, projects, contact, links | `js/content.js` |
+| Intro, places, about, art, resume, projects, contact, links | `js/content.js` |
 | Blog posts | `js/blog-data.js` |
 
-### Add a painting
+### Add a painting or sketch
 
 1. Upload the photo to `images/`, for example `images/lake.jpg`. Under 500 KB keeps the site quick ([squoosh.app](https://squoosh.app) shrinks photos).
-2. In `js/content.js`, find `paintings` and copy a block:
+2. In `js/content.js`, find `art` and add the piece to its category:
 
 ```js
-{
-  title: "Lake at dusk",
-  medium: "Watercolour",
-  year: "2026",
-  image: "images/lake.jpg",
-  story: "Painted from the bank in one evening.",
-},
+{ category: "Paintings", cover: "brush", pieces: [
+  { title: "Lake at dusk", year: "2026", image: "images/lake.jpg", story: "Painted from the bank in one evening." },
+] },
 ```
 
-Visitors can click a painting to see it larger. Filter buttons appear once there are two or more mediums.
+The first piece becomes the cover of the category, and clicking it opens the rest. To add a category, copy a line and rename it.
 
 ### Add a blog post
 
@@ -50,6 +46,7 @@ npm run build
 | Folder | What is in it |
 |---|---|
 | `src/pages.jsx`, `src/style.css` | The journal pages and their look |
+| `src/covers.jsx` | The drawings on empty art categories |
 | `src/journey.jsx` | The scrolling journey at the top |
 | `src/world/` | The northern lights, lake, book and globe |
 | `js/site.js`, `js/world.js`, `css/style.css` | Made by the build. Do not edit by hand |

@@ -55,77 +55,70 @@ const SITE = {
     ],
   },
 
-  /* ── PAINTINGS ──────────────────────────────────────────────────
-     To add a painting:
+  /* ── ART ────────────────────────────────────────────────────────
+     Each category is a card on the Art pages. To add a piece:
        1. Put the photo in the images/ folder, for example images/lake.jpg
-       2. Copy one { ... } block below and fill it in
-     Leave image as "" and the card says "Photo coming soon".
-     Filter buttons appear by themselves once there are two mediums. */
-  paintings: [
-    {
-      title: "InterIIT Canvas, IIT Kharagpur",
-      medium: "Canvas",
-      year: "2024",
-      image: "",
-      story: "My entry for the InterIIT Cultural Meet Canvas Painting Competition, representing IIT Jodhpur.",
-    },
-    {
-      title: "InterIIT Canvas, IIT Madras",
-      medium: "Canvas",
-      year: "2023",
-      image: "",
-      story: "My canvas entry at the InterIIT Cultural Meet, representing IIT Jodhpur.",
-    },
+       2. Add a line to that category's pieces, like this:
+
+          pieces: [
+            { title: "Lake at dusk", year: "2026", image: "images/lake.jpg", story: "Painted from the bank in one evening." },
+          ],
+
+     The first piece becomes the cover, and clicking it opens the rest.
+     Year and story can be left out. To add a category, copy a line.
+     Covers to pick from: "brush", "pencil", "easel", "drops". */
+  art: [
+    { category: "Paintings", cover: "brush", pieces: [] },
+    { category: "Sketches", cover: "pencil", pieces: [] },
+    { category: "Canvases", cover: "easel", pieces: [] },
+    { category: "Watercolours", cover: "drops", pieces: [] },
   ],
 
   /* ── RESUME ─────────────────────────────────────────────────── */
   jobs: [
     {
       title: "Senior Risk Analyst",
-      place: "Model Risk Management (MoRM), Deutsche India Pvt. Ltd., Mumbai",
+      place: "Model Risk Management (MoRM), Deutsche India Pvt. Ltd., Deutsche Bank, Mumbai",
       dates: "June 2024 to present",
       work: [
         {
           heading: "PPNR and credit risk model validation",
           points: [
-            "Independently executed validations and ongoing performance monitoring of **PPNR models** across Net Interest Revenue (NIR), Deposits, and DCM (O&A Business) portfolios over **three CCAR cycles**: annual reviews, targeted validations, and revalidations under **SR 26-2 (formerly SR 11-7)** and internal MoRM standards.",
-            "Challenged methodologies, assumptions, and risk-driver relationships through independent **benchmarking, sensitivity analysis, and scenario testing**; raised actionable findings on methodological weaknesses, data deficiencies, and reconciliation gaps.",
-            "Validated **Probability of Default (PD) models** for Real Estate portfolios and monitored **CECL Expected Credit Loss** and **Counterparty Credit Risk RWA** models, evaluating performance, key assumptions, and risk parameter adequacy.",
-            "Applied credit risk techniques across PD modelling, portfolio segmentation, risk differentiation, and rank-ordering analysis, with exposure to **IFRS 9** and CECL frameworks.",
+            "Independently executed model validations and ongoing performance monitoring of **PPNR models** across Net Interest Revenue (NIR), Deposits, and DCM (O&A Business) portfolios over **three CCAR cycles**, encompassing annual reviews, targeted validations, and revalidations in accordance with **SR 26-2 (formerly SR 11-7)** and internal MoRM standards. Assessed material model changes across conceptual soundness, methodology, data quality, implementation, quantitative performance, and governance controls.",
+            "Challenged model methodologies, underlying assumptions, and risk-driver relationships through independent **benchmarking, sensitivity analysis, and scenario testing**; identified methodological weaknesses, data deficiencies, and reconciliation gaps, raising actionable validation findings and observations to strengthen model robustness and reliability of model outputs.",
+            "Validated **Probability of Default (PD) models** for Real Estate portfolios and conducted ongoing performance monitoring of **CECL Expected Credit Loss (ECL)** and **Counterparty Credit Risk Risk-Weighted Assets (RWA)** models, evaluating model performance, key assumptions, and risk parameter adequacy.",
+            "Applied quantitative credit risk assessment techniques across PD modeling, portfolio segmentation, risk differentiation, and rank-ordering analysis, with exposure to **IFRS 9** and CECL expected credit loss frameworks, credit risk measurement, and model governance.",
           ],
         },
         {
-          heading: "Validation automation and process improvement",
+          heading: "Validation automation, frameworks and process improvement",
           points: [
-            "Ideated and led an end-to-end **Python automation tool** for benchmark and challenger model development across PPNR use cases (OLS regression, diagnostics, backtesting, sensitivity and scenario analysis), cutting validation timelines by **~70%**. Now extending it to other risk domains for cross-team adoption.",
-            "Partnered with the AI/ML team on an internal **GenAI validation-report automation tool**, reviewing LLM-generated reports for quality and policy alignment; feedback reduced validator documentation effort by **~40%**.",
-          ],
-        },
-      ],
-    },
-    {
-      title: "Research Intern",
-      place: "Dept. of Avionics, Indian Institute of Space Science & Technology (IIST), Kerala",
-      dates: "May 2023 to July 2023",
-      work: [
-        {
-          points: [
-            "Mission design for the **Ahan CubeSat** using General Mission Analysis Tool (GMAT). Performed orbital simulations via MATLAB interface to compute ground station pass counts and access times for the Ahan mission.",
-            "Supervised by Dr. Priyadarshnam, Dept. of Avionics, IIST.",
+            "Ideated and led the development of an end-to-end **Python-based automation tool** for benchmark and challenger model development and validation across PPNR use cases, integrating data preprocessing, OLS regression, statistical diagnostics, backtesting, sensitivity analysis, and scenario analysis. Reduced end-to-end model validation timelines by **approx. 70%** through workflow automation and streamlined performance monitoring. Currently expanding the tool’s capabilities across other risk domains to enable cross-team adoption and standardisation.",
+            "Collaborated closely and cross-functionally with the AI/ML team on an internal **GenAI-based model validation report automation tool**, evaluating LLM-generated reports for output quality, structure and policy alignment and providing structured feedback that improved the tool and reduced validator documentation effort by **roughly 40%**.",
           ],
         },
       ],
     },
     {
       title: "Machine Learning Intern",
-      place: "Feynn Labs, remote",
+      place: "Feynn Labs",
       dates: "May 2022 to July 2022",
       work: [
         {
           points: [
-            "**AI in Agritech:** Developed AI-based product prototypes implementing a KNN model to predict harvest season outcomes, supporting data-driven decision-making for small Agritech enterprises.",
-            "**EV Market Segmentation:** Analysed global trends and developed a market entry strategy using K-means clustering and a customised marketing mix.",
-            "**Bitcoin Price Prediction:** Built models using LSTM-RNN, Linear Regression, SVM, Decision Tree, and ARIMA. Linear Regression achieved the highest accuracy of **99%**.",
+            "Built ML prototypes: a K-Nearest Neighbors model to predict harvest outcomes (agritech), K-means segmentation of the EV market, and Bitcoin price prediction comparing LSTM-RNN, regression, SVM, decision tree and ARIMA models.",
+          ],
+        },
+      ],
+    },
+    {
+      title: "IFRS 9 Expected Credit Loss Model (PD, LGD, EAD) using Python",
+      place: "Project",
+      dates: "Nov 2026 to present",
+      work: [
+        {
+          points: [
+            "Developing an end-to-end IFRS 9 ECL framework in Python on public loan-level mortgage data, building PD (logistic regression scorecard with WoE/IV binning), LGD and EAD models, Stage 1/2/3 classification with SICR criteria, and scenario-weighted ECL under multiple macroeconomic scenarios.",
           ],
         },
       ],
@@ -133,33 +126,28 @@ const SITE = {
   ],
 
   education: [
-    { title: "B.Tech, Materials Engineering", place: "Indian Institute of Technology (IIT) Jodhpur", dates: "2020 to 2024", result: "CGPA 8.50 / 10, Dept. Rank 1" },
-    { title: "Class XII (MSBSHSE)", place: "Dr. Ambedkar College, Maharashtra", dates: "2018 to 2020", result: "92.62%" },
-    { title: "Class X (CBSE)", place: "Narayana Vidyalayam, Maharashtra", dates: "2008 to 2018", result: "97.8%" },
+    { title: "B.Tech., Materials Engineering", place: "Indian Institute of Technology Jodhpur", dates: "2020 to 2024", result: "CGPA 8.50/10" },
+    { title: "Intermediate (MSBSHSE)", place: "Dr. Ambedkar College", dates: "2020", result: "92.62%" },
+    { title: "Matriculation (CBSE)", place: "Narayana Vidyalayam", dates: "2018", result: "97.8%" },
   ],
 
   skills: [
     {
-      heading: "Finance and risk analytics",
-      list: ["Model Risk Management", "Model Validation", "CCAR / PPNR", "Credit Risk (PD, LGD)", "IFRS 9, CECL", "Counterparty Credit Risk RWA", "Market Risk (VaR, SVaR)", "Stress Testing", "Back-Testing", "Sensitivity & Scenario Analysis", "SR 26-2 (formerly SR 11-7)", "Regression", "Time-Series Forecasting", "Statistical Modelling", "Challenger Model Development"],
+      heading: "Risk and quant",
+      list: ["Model Risk Management", "Model Validation", "CCAR/PPNR", "Credit Risk (PD/LGD)", "CECL", "Market Risk (VaR/SVaR)", "Stress Testing", "Time-Series Forecasting", "Regression", "Statistical Modelling", "SR 26-2 (formerly SR 11-7)"],
     },
     {
-      heading: "Programming and data science",
-      list: ["Python", "R", "SQL", "C / C++", "HTML / CSS", "NumPy", "Pandas", "Scikit-Learn", "Statsmodels", "Matplotlib", "LSTM / RNN", "K-Means Clustering"],
-    },
-    {
-      heading: "Tools and software",
-      list: ["Microsoft PowerApps", "Power BI", "Tableau", "Excel (Advanced)", "Git / GitHub", "LaTeX", "Linux", "GMAT", "MATLAB", "MS Office Suite"],
+      heading: "Programming and tools",
+      list: ["Python (NumPy, Pandas, scikit-learn, Statsmodels, Matplotlib)", "R", "SQL", "Excel (Advanced)", "Power Apps", "Linux", "LaTeX", "Git"],
     },
   ],
 
   achievements: [
-    "Secured **Department Rank 1** in Materials Engineering, IIT Jodhpur",
-    "Ranked among the **top 1.3%** of 1.4 million+ candidates in the **JEE 2020** examination",
-    "Selected for and attended **Amazon ML Summer School 2022**",
-    "Represented IIT Jodhpur in **Canvas Painting, InterIIT Cultural Meet 2024**, held at IIT Kharagpur",
-    "Represented IIT Jodhpur in **Canvas Painting, InterIIT Cultural Meet 2023**, held at IIT Madras",
-    "Served as **Joint Secretary of FRAMEX**, Video-editing & Filmmaking Society, IIT Jodhpur (2022)",
+    "Secured **Department Rank 1** in Materials Engineering, IIT Jodhpur.",
+    "Selected and attended **Amazon ML Summer School 2022**.",
+    "Led IIT Jodhpur in the **Canvas Painting competition at Inter-IIT Cultural Meet** (2023, 2024).",
+    "**Joint Secretary, FRAMEX** (Video-editing and Filmmaking Society), 2022.",
+    "Ranked among the **top 1.3%** of 1.4 million+ candidates in the **JEE 2020** examination.",
   ],
 
   certifications: [
@@ -167,7 +155,7 @@ const SITE = {
     "**IFRS 9 ECL Modeling Using Python: PD, LGD & EAD from Scratch**, Udemy",
   ],
 
-  coursework: ["Foundations of Finance", "Financial Markets", "Introduction to Risk Management", "Credit Risk Management: Frameworks & Strategies", "Introduction to Machine Learning", "Introduction to Statistics", "Linear Algebra & Differential Calculus", "Data Structures & Algorithms", "Scientific Computations", "Trends in FinTech", "GenAI for Algorithmic Trading", "Digital Product Management"],
+  coursework: ["Foundations of Finance", "Machine Learning", "Statistics", "Linear Algebra & Differential Calculus", "Data Structures & Algorithms", "Trends in FinTech"],
 
   /* ── PROJECTS ───────────────────────────────────────────────── */
   projects: [
@@ -213,7 +201,7 @@ const SITE = {
       title: "Bitcoin Price Prediction & EV Market Segmentation",
       where: "Feynn Labs, ML internship",
       dates: "May to Jul 2022",
-      text: "Two parallel ML projects: (1) Bitcoin price prediction using LSTM-RNN, Linear Regression, SVM, Decision Tree, and ARIMA. Linear Regression achieved 99% accuracy, with LSTM capturing longer-term temporal dependencies. (2) EV market entry strategy using K-means clustering on global EV adoption data to identify distinct market segments and design a targeted marketing mix.",
+      text: "Two parallel ML projects: (1) Bitcoin price prediction comparing LSTM-RNN, regression, SVM, decision tree and ARIMA models. (2) EV market entry strategy using K-means clustering on global EV adoption data to identify distinct market segments and design a targeted marketing mix.",
       tools: "LSTM / RNN, Time-Series Forecasting, ARIMA, K-Means Clustering, Market Segmentation, Python",
     },
     {
