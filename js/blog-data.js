@@ -15,8 +15,8 @@
    tag         : Category shown as filter tab.
                  Use one of: "Finance", "Art", "Tech", "Personal"
                  Or combine:  "Art · Personal"
-   emoji       : Icon shown on the card banner (any emoji)
-   bannerColor : CSS gradient for the card background.
+   emoji       : Picture on the post's stamp (any emoji)
+   bannerColor : CSS gradient behind the emoji on the stamp.
                  Pick any from the examples below, or write your own.
    date        : Display date, e.g.  "February 2025"
    readTime    : e.g.  "5 min read"

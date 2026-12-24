@@ -1,0 +1,858 @@
+/* The colours used all over the site. Section accents are set in pages.jsx. */
+:root {
+  --ink-blue: #1b2350;
+  --page: #f7eeda;
+  --card: #fffaf0;
+  --pencil: #575a78;
+  --night: #07102a;
+  --link: #1f4fb8;
+  --postmark: #3a3f7a;
+  --gold: rgb(233 196 106 / 0.75);
+}
+
+html {
+  background: var(--night);
+  scrollbar-color: #3a5570 var(--night);
+  scroll-padding-top: 88px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+body {
+  margin: 0;
+  overflow-x: clip;
+}
+.page {
+  position: relative;
+  font-family: var(--font-family-body);
+  color: #fff;
+}
+.page :focus-visible {
+  outline-offset: 3px;
+}
+.skip {
+  position: fixed;
+  z-index: 9;
+  left: 16px;
+  top: -80px;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--page);
+  color: var(--ink-blue);
+}
+.skip:focus {
+  top: 12px;
+}
+
+/* ---- the 3D scene ---- */
+canvas {
+  pointer-events: auto;
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
+  display: block;
+  touch-action: pan-y;
+}
+canvas[data-state='flat'] {
+  background: url(../images/scene.jpg) 72% 50% / cover;
+}
+.loading {
+  position: absolute;
+  right: max(20px, 4vw);
+  bottom: 28px;
+  margin: 0;
+  font-size: 16px;
+  color: #cfe6e2;
+}
+
+/* ---- header ---- */
+header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 5;
+  pointer-events: none;
+  transition: background-color 0.3s;
+}
+header[data-solid] {
+  background: rgb(8 18 44 / 0.82);
+  backdrop-filter: blur(12px);
+  pointer-events: auto;
+}
+header nav {
+  background: transparent !important;
+  border: 0 !important;
+  padding-inline: max(16px, 4vw) !important;
+}
+header nav a,
+header nav button {
+  pointer-events: auto;
+}
+.wide {
+  --color-text-secondary: #d9e6ec;
+}
+.wide {
+  display: flex;
+  gap: 4px;
+}
+.narrow {
+  display: none;
+}
+.menu {
+  display: grid;
+  gap: 4px;
+  padding: 8px 0;
+}
+.menu a {
+  padding: 10px 4px;
+  font-size: 22px;
+  font-weight: 500;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---- the globe and its places ---- */
+main {
+  position: relative;
+  z-index: 1;
+  pointer-events: none;
+}
+.journey {
+  position: relative;
+  box-sizing: border-box;
+  min-height: 100vh;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 0 max(20px, 7vw);
+  user-select: none;
+}
+.journey button {
+  pointer-events: auto;
+}
+.words {
+  width: min(430px, 36vw);
+  animation: arrive 0.7s both;
+}
+@keyframes arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.words h1,
+.words h2 {
+  margin: 0;
+  letter-spacing: -0.04em;
+  line-height: 0.98;
+  font-weight: 600;
+  text-wrap: balance;
+  color: #fff;
+}
+.words h1 {
+  font-size: clamp(60px, 7.6vw, 116px);
+}
+.words h2 {
+  font-size: clamp(56px, 6.4vw, 96px);
+}
+.words p {
+  font-size: 20px;
+  line-height: 1.5;
+  margin: 20px 0 26px;
+  max-width: 22em;
+  color: #e6f2f5;
+}
+.words .role {
+  margin: 22px 0 -8px;
+  font-weight: 600;
+  color: #a5f0cd;
+}
+.places {
+  position: absolute;
+  left: max(20px, 7vw);
+  bottom: 28px;
+}
+.places [role='radiogroup'] {
+  background: rgb(8 18 44 / 0.8);
+  backdrop-filter: blur(10px);
+}
+
+/* ---- journal pages ---- */
+.pages {
+  overflow-x: clip;
+  display: grid;
+  gap: 20vh;
+  padding: 12vh 0 16vh;
+}
+.sheet {
+  box-sizing: border-box;
+  width: min(1200px, 92vw);
+  margin: 0 auto;
+  pointer-events: auto;
+  outline: none;
+  color: var(--ink-blue);
+}
+.page {
+  --color-background-surface: #0c1735;
+  --color-background-popover: #0c1735;
+  --color-background-body: #0c1735;
+}
+.sheet [data-astryx-theme] {
+  --color-text-primary: var(--ink-blue);
+  --color-text-secondary: var(--pencil);
+  --color-accent: var(--ink-blue);
+  --color-text-accent: var(--link);
+  --color-border: rgb(92 66 36 / 0.28);
+  --color-border-control: rgb(72 52 40 / 0.55);
+  --color-background-surface: var(--card);
+  --color-background-card: var(--card);
+  --color-background-popover: var(--card);
+  --color-background-body: var(--page);
+}
+.cover {
+  position: relative;
+  isolation: isolate;
+  padding: 20px;
+  border-radius: 16px;
+  background: #8a4526 url(../images/leather.webp) 50% 0 / 640px;
+  box-shadow:
+    0 30px 80px rgb(0 0 0 / 0.5),
+    inset 0 1px 1px rgb(255 214 170 / 0.4),
+    inset 0 -2px 4px rgb(0 0 0 / 0.4);
+}
+.cover::before {
+  content: '';
+  position: absolute;
+  inset: 7px;
+  border: 2px dashed #f0cf94;
+  border-radius: 10px;
+  opacity: 0.75;
+}
+.paper {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 5px;
+  background: var(--page) url(../images/paper.webp) 0 0 / 420px;
+  box-shadow:
+    -3px 1px 0 #e4d5b4,
+    3px 1px 0 #e4d5b4,
+    -6px 2px 0 #f3e8cf,
+    6px 2px 0 #f3e8cf,
+    0 4px 14px rgb(30 10 0 / 0.6);
+}
+.leaf {
+  min-width: 0;
+  padding: clamp(32px, 4.6vw, 64px);
+}
+.cover .leaf:first-child {
+  background: linear-gradient(270deg, rgb(92 58 24 / 0.34), rgb(110 74 34 / 0.12) 5%, transparent 16%);
+}
+.cover .leaf:last-child {
+  background: linear-gradient(90deg, rgb(92 58 24 / 0.34), rgb(110 74 34 / 0.12) 5%, transparent 16%);
+}
+.ribbon {
+  position: absolute;
+  z-index: 0;
+  left: calc(50% + 14px);
+  bottom: -64px;
+  width: 18px;
+  height: 118px;
+  background: linear-gradient(90deg, #b32f2a, #d8423a 40%, #c43a33);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - 12px), 0 100%);
+}
+
+.title {
+  margin-bottom: 36px;
+}
+.title h2 {
+  margin: 0;
+  font:
+    400 clamp(76px, 8.4vw, 118px)/0.78 'Reenie Beanie',
+    cursive;
+  color: var(--ink-blue);
+}
+.title svg {
+  display: block;
+  width: min(260px, 70%);
+  margin-top: 14px;
+  overflow: visible;
+}
+.title path {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+.sheet h3 {
+  margin: 0;
+  font-size: 21px;
+  line-height: 1.3;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.sheet h4 {
+  margin: 20px 0 8px;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 600;
+}
+.sheet p,
+.sheet li,
+.sheet dd {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.sheet ul,
+.sheet dl,
+.sheet dd,
+.sheet figure {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.when,
+.where {
+  margin: 0;
+  color: var(--pencil);
+}
+.sheet .when {
+  font-size: 15px;
+}
+
+/* about */
+.photos {
+  position: relative;
+  padding-bottom: 44px;
+  margin-bottom: 44px;
+}
+.photo {
+  position: relative;
+  width: 74%;
+  box-sizing: border-box;
+  padding: 12px !important;
+  background: var(--card);
+  box-shadow: 0 8px 22px rgb(60 34 10 / 0.34);
+  rotate: -2deg;
+}
+.photo img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+.photo::before {
+  content: '';
+  position: absolute;
+  left: -34px;
+  top: 0;
+  width: 104px;
+  height: 28px;
+  rotate: -36deg;
+  background: var(--gold);
+}
+.photo figcaption {
+  padding: 10px 4px 0;
+  font:
+    34px/1 'Reenie Beanie',
+    cursive;
+}
+.photo.small {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: 38%;
+  padding: 8px !important;
+  rotate: 4deg;
+}
+.photo.small::before {
+  left: auto;
+  right: -26px;
+  top: -4px;
+  width: 76px;
+  height: 22px;
+  rotate: 38deg;
+  background: rgb(99 191 160 / 0.62);
+}
+.facts > div {
+  display: grid;
+  grid-template-columns: 92px 1fr;
+  gap: 16px;
+  padding: 10px 0;
+  border-top: 1px solid var(--color-border);
+}
+.facts dt {
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--pencil);
+}
+.story + .story {
+  margin-top: 40px;
+}
+.story p {
+  margin: 12px 0 0;
+  font-size: 17px;
+  line-height: 1.65;
+}
+
+/* paintings */
+.filter {
+  margin: 0 0 32px;
+}
+.covers {
+  display: grid;
+  gap: 40px;
+}
+.mount {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 14px 14px 10px;
+  border: 0;
+  background: var(--card);
+  box-shadow: 0 8px 22px rgb(60 34 10 / 0.3);
+  text-align: start;
+}
+button.mount {
+  cursor: zoom-in;
+}
+.mount img,
+.drawn {
+  display: block;
+  width: 100%;
+  aspect-ratio: 8 / 5;
+}
+.mount img {
+  object-fit: cover;
+}
+.drawn {
+  background: var(--page);
+}
+.drawn .ink {
+  fill: none;
+  stroke: var(--ink-blue);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.caption {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 4px 0;
+}
+.sheet .caption h3 {
+  font:
+    400 46px/1 'Reenie Beanie',
+    cursive;
+  letter-spacing: 0;
+}
+.caption span {
+  font-size: 15px;
+  color: var(--pencil);
+}
+.more {
+  margin: 48px 0 0;
+}
+
+/* resume */
+.job + .job,
+.block + .block,
+.job + .block {
+  margin-top: 44px;
+}
+.lines {
+  display: grid;
+  gap: 10px;
+  margin-top: 14px !important;
+}
+.lines li {
+  position: relative;
+  padding-left: 20px;
+}
+.lines li::before {
+  content: '';
+  position: absolute;
+  left: 1px;
+  top: 0.72em;
+  width: 8px;
+  height: 2px;
+  border-radius: 2px;
+  background: #3c6fe0;
+}
+.school {
+  margin-top: 8px !important;
+}
+.school li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0 20px;
+  padding: 12px 0;
+  border-top: 1px solid var(--color-border);
+}
+.school li:first-child {
+  border-top: 0;
+}
+.school span {
+  color: var(--pencil);
+}
+.school span:nth-child(even) {
+  text-align: right;
+}
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+}
+.words li:not(:last-child)::after {
+  content: ',';
+}
+h3 + .words {
+  margin-top: 12px !important;
+}
+
+/* projects */
+.lead {
+  margin: 0 0 28px;
+  font-size: 18px !important;
+}
+.entry {
+  display: grid;
+  gap: 2px;
+  padding: 8px 0;
+  text-align: start;
+}
+.entry strong {
+  font-size: 18px;
+  line-height: 1.35;
+  font-weight: 600;
+  color: var(--ink-blue);
+}
+.entry span {
+  font-size: 15px;
+  font-weight: 400;
+  color: var(--pencil);
+}
+.entry-text {
+  padding: 0 0 16px;
+}
+.entry-text p {
+  margin: 0 0 10px;
+}
+
+/* blog */
+.loose {
+  width: min(860px, 92vw);
+}
+.loose .leaf {
+  position: relative;
+  border-radius: 4px;
+  background: var(--page) url(../images/paper.webp) 0 0 / 420px;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 0.5);
+}
+.loose .leaf::before,
+.loose .leaf::after {
+  content: '';
+  position: absolute;
+  top: -8px;
+  width: 128px;
+  height: 32px;
+  background: var(--gold);
+}
+.loose .leaf::before {
+  left: -40px;
+  rotate: -34deg;
+}
+.loose .leaf::after {
+  right: -40px;
+  rotate: 34deg;
+}
+.post {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 28px;
+  align-items: start;
+}
+.post + .post {
+  margin-top: 36px;
+  padding-top: 36px;
+  border-top: 1px solid var(--color-border);
+}
+.post h3 {
+  font-size: 26px;
+  line-height: 1.2;
+}
+.post p {
+  margin: 8px 0 0;
+}
+.post button {
+  margin-top: 18px;
+}
+.stamp {
+  padding: 9px;
+  rotate: -3deg;
+  background: radial-gradient(circle at 50% 50%, transparent 3px, var(--card) 3.4px) -5.5px -5.5px / 11px 11px;
+  filter: drop-shadow(0 3px 5px rgb(60 34 10 / 0.32));
+}
+.stamp span {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 114px;
+  font-size: 40px;
+}
+
+/* contact */
+.postcard {
+  width: min(1080px, 92vw);
+}
+.card {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-radius: 6px;
+  background: var(--card) url(../images/paper.webp) 0 0 / 420px;
+  background-blend-mode: soft-light;
+  box-shadow: 0 24px 70px rgb(0 0 0 / 0.5);
+}
+.card-side {
+  min-width: 0;
+  padding: clamp(28px, 4.4vw, 56px);
+}
+.card-side + .card-side {
+  position: relative;
+}
+.card-side + .card-side::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 48px;
+  bottom: 48px;
+  border-left: 1px solid rgb(92 66 36 / 0.4);
+}
+.card-side p {
+  margin: 0;
+  font-weight: 400;
+}
+.card .title h2 {
+  font-size: clamp(76px, 7vw, 100px);
+}
+.links {
+  display: grid;
+  gap: 6px;
+  margin: 28px 0 !important;
+}
+.links a {
+  font-size: 17px;
+}
+form {
+  display: grid;
+  gap: 18px;
+  align-content: start;
+}
+form > button {
+  justify-self: start;
+}
+.postage {
+  width: 190px;
+  justify-self: end;
+  rotate: -6deg;
+}
+.postage .mark {
+  fill: none;
+  stroke: var(--postmark);
+  stroke-width: 2.4;
+  opacity: 0.6;
+}
+.postage text {
+  font: 600 13px var(--font-family-body);
+  text-anchor: middle;
+  fill: var(--postmark);
+  opacity: 0.8;
+}
+
+/* dialogs */
+.reader {
+  color: var(--ink-blue);
+  background: var(--card);
+}
+.reader > * {
+  --color-background-surface: transparent;
+}
+.piece {
+  margin: 20px 0 36px;
+}
+.piece img {
+  display: block;
+  max-width: 100%;
+  max-height: 72vh;
+  margin: 0 auto 14px;
+}
+.piece figcaption {
+  font-size: 16px;
+  line-height: 1.6;
+}
+.article {
+  padding-top: 16px;
+}
+.article p,
+.article li {
+  margin: 0 0 18px;
+  font-size: 18px;
+  line-height: 1.7;
+  color: var(--ink-blue);
+}
+.article h3 {
+  margin: 32px 0 10px;
+  font-size: 22px;
+  font-weight: 600;
+}
+.article blockquote {
+  margin: 28px 0;
+  padding: 0;
+  font:
+    40px/1.02 'Reenie Beanie',
+    cursive;
+  color: var(--link);
+}
+.article ul {
+  margin: 0 0 18px;
+  padding-left: 22px;
+}
+
+footer {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 max(20px, 7vw) 36px;
+}
+footer p,
+footer a {
+  margin: 0;
+  font-size: 16px;
+  color: #dcebec;
+}
+
+/* ---- tablet and phone ---- */
+@media (max-width: 860px) {
+  .wide {
+    display: none;
+  }
+  .narrow {
+    display: block;
+  }
+  .journey {
+    align-items: flex-end;
+    padding-bottom: 84px;
+  }
+  .words {
+    width: 100%;
+  }
+  .words h1 {
+    font-size: clamp(48px, 14vw, 90px);
+  }
+  .words h2 {
+    font-size: clamp(44px, 12vw, 80px);
+  }
+  .words p {
+    font-size: 18px;
+    margin: 12px 0 18px;
+  }
+  .words .role {
+    margin: 12px 0 -6px;
+  }
+  .journey::before {
+    content: '';
+    position: absolute;
+    inset: 52% 0 0;
+    z-index: -1;
+    background: linear-gradient(transparent, rgb(7 16 42 / 0.9) 42%);
+  }
+  .places {
+    left: 50%;
+    bottom: 14px;
+    translate: -50%;
+  }
+  .loading {
+    inset: 38vh 0 auto;
+    text-align: center;
+  }
+  .pages {
+    gap: 14vh;
+  }
+  .sheet {
+    width: calc(100vw - 20px);
+  }
+  .cover {
+    padding: 12px;
+    border-radius: 12px;
+  }
+  .cover::before {
+    inset: 3px;
+    border-width: 1.5px;
+  }
+  .paper,
+  .card {
+    grid-template-columns: 1fr;
+  }
+  .leaf {
+    padding: 32px 22px 36px;
+  }
+  .cover .leaf:first-child {
+    background: none;
+  }
+  .cover .leaf:last-child {
+    border-top: 1px solid var(--color-border);
+    background: none;
+  }
+  .caption {
+    display: block;
+  }
+  .title {
+    margin-bottom: 28px;
+  }
+  .loose .leaf::before {
+    left: -24px;
+  }
+  .loose .leaf::after {
+    right: -24px;
+  }
+  .post {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .stamp {
+    justify-self: start;
+  }
+  .card-side + .card-side::before {
+    left: 28px;
+    right: 28px;
+    top: 0;
+    bottom: auto;
+    border-left: 0;
+    border-top: 1px solid rgb(92 66 36 / 0.4);
+  }
+  .ribbon {
+    left: auto;
+    right: 34px;
+  }
+  .article blockquote {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page *,
+  .page *::before {
+    transition: none !important;
+    animation: none !important;
+  }
+}
