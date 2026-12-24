@@ -6,8 +6,7 @@ import { feature } from 'topojson-client';
 import land from 'world-atlas/land-110m.json';
 
 export const PW = 2.5,
-  PD = 3.1,
-  LAST = 4;
+  PD = 3.1;
 export const PLACES = { north: [20, 69.5], jodhpur: [73, 26.3], kerala: [76.6, 9.2] };
 export const HAND = '"Reenie Beanie", cursive';
 export const hump = (u) => 0.1 + 0.16 * Math.sin(Math.PI * Math.pow(u, 0.55));
@@ -460,7 +459,7 @@ export function journal(models, room) {
   add(sg, std('#7a3a1f', { map: leather, side: THREE.DoubleSide }));
   add(new THREE.SphereGeometry(0.05, 14, 8), brass, 2.98, 0.075, 0.275).scale.y = 0.5;
 
-  const kinds = [null, 'jodhpur', 'kerala', 'north', null],
+  const kinds = [null, 'jodhpur', 'kerala', 'north'],
     map = [canvasTex(1000, 1240, (x) => mapPage(x, -1)), canvasTex(1000, 1240, (x) => mapPage(x, 1))];
   const L = kinds.map((k, i) => (k ? canvasTex(1000, 1240, (x) => placePage(x, PAGES[k], models[k])) : map[0])),
     R = kinds.map((k) => (k ? canvasTex(1000, 1240, (x) => washPage(x, PAGES[k])) : map[1]));
@@ -574,9 +573,9 @@ export function journal(models, room) {
     L,
     R,
     map,
-    turn(i, f) {
-      const on = f > 0.001 && f < 0.999,
-        j = Math.min(i + 1, LAST);
+    // Show spread i, or turn from it to spread j by a fraction f.
+    turn(i, j = i, f = 0) {
+      const on = f > 0.001 && f < 0.999;
       front.visible = back.visible = on;
       ribbon.visible = !on;
       left.material.map = L[f >= 0.999 ? j : i];

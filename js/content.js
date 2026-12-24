@@ -20,8 +20,6 @@ const SITE = {
       { id: "kerala", title: "Kerala", text: "Palms, still water and a houseboat, drawn from the bank." },
       { id: "north", title: "Northern lights", text: "A tent, an easel and the whole sky moving." },
     ],
-    nextTitle: "Where should I sketch next?",
-    nextText: "Choose any spot on the globe and the paper plane flies there.",
   },
 
   /* ── ABOUT ──────────────────────────────────────────────────── */

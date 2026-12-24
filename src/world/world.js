@@ -6,21 +6,20 @@ import { feature } from 'topojson-client';
 import countries from 'world-atlas/countries-110m.json';
 import { createSky, mountains } from './sky.js';
 import { north, jodhpur, kerala, lineMats } from './places.js';
-import { journal, worldTex, LAST } from './book.js';
+import { journal, worldTex } from './book.js';
 import { paperGlobe, lonlat } from './globe.js';
 
 const M = THREE.MathUtils,
   ss = M.smoothstep,
   sr = M.smootherstep,
   FOV = 46;
-const ORDER = [null, 'jodhpur', 'kerala', 'north', null];
-// One stop per chapter: where the camera is, what it looks at, and which side the words are on.
+const SPREADS = [null, 'jodhpur', 'kerala', 'north'];
+// Where the camera is and what it looks at: for the globe, then for each place.
 const STOPS = [
-  { p: [0, 3.35, 8.9], t: [0, 3.05, 0], side: -1 },
-  { p: [2.3, 3.35, 6.3], t: [0.7, 2.55, 0], side: -1 },
-  { p: [-1.1, 3.25, 6.4], t: [0.75, 2.6, 0], side: 1 },
-  { p: [2.0, 3.3, 6.6], t: [0.65, 2.6, 0], side: -1 },
-  { p: [0, 3.35, 8.9], t: [0, 3.05, 0], side: -1 },
+  { p: [0, 3.35, 8.9], t: [0, 3.05, 0] },
+  { p: [2.3, 3.35, 6.3], t: [0.7, 2.55, 0] },
+  { p: [2.1, 3.25, 6.4], t: [0.65, 2.6, 0] },
+  { p: [2.0, 3.3, 6.6], t: [0.65, 2.6, 0] },
 ];
 
 // Country names as they read in "Flying to ..."
@@ -89,7 +88,7 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
 
   // The journal, with a model of each place standing on its page.
   const models = { jodhpur: jodhpur(), kerala: kerala(), north: north() },
-    marks = ORDER.map((k) => k && models[k]),
+    marks = SPREADS.map((k) => k && models[k]),
     B = journal(models, room),
     book = new THREE.Group();
   book.add(B.g);
@@ -127,8 +126,11 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
 
   let W = 1,
     H = 1,
-    prog = 0,
-    shown = 0,
+    from = 0, // the spread being left, the one being opened, and how far along that is
+    to = 0,
+    f = 1,
+    next = null,
+    span = 7.5,
     past = 0,
     clock = still ? 40 : 0,
     since = 0,
@@ -148,22 +150,21 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
     penAt = new THREE.Vector3(2.05, 0.62, 1.7),
     ray = new THREE.Raycaster();
 
-  // Pencil lines first, then colour, as each chapter arrives.
-  function sketching(i, f, dt, t, side) {
+  // Pencil lines first, then colour, on the page being opened.
+  function sketching(dt, t) {
     let busy = null;
     marks.forEach((m, k) => {
       if (!m) return;
       let line = 0,
         wash = 0,
         fold = 1;
-      if (k === i) {
+      if (k === to) {
+        line = M.clamp((f - 0.42) / 0.42, 0, 1);
+        wash = ss(f, 0.72, 0.98);
+        if (line > 0 && line < 1) busy = [m, line];
+      } else if (k === from) {
         line = wash = 1;
         fold = 1 - ss(f, 0, 0.2);
-      }
-      if (k === i + 1) {
-        line = M.clamp((f - 0.54) / 0.32, 0, 1);
-        wash = ss(f, 0.76, 0.97);
-        if (line > 0 && line < 1) busy = [m, line];
       }
       m.userData.set(fold < 0.02 ? 0 : line, fold < 0.02 ? 0 : wash);
       m.scale.y = 1.12 * Math.max(0.001, fold);
@@ -171,7 +172,7 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
     if (busy) {
       busy[0].userData.tip(busy[1], tip).multiplyScalar(1.12).add(busy[0].position);
       tip.x += Math.sin(t * 31) * 0.012;
-    } else tip.set(side < 0 ? 2.1 : -1.5, 0.66 + Math.sin(t * 1.1) * 0.05, side < 0 ? 1.75 : 0.9);
+    } else tip.set(2.1, 0.66 + Math.sin(t * 1.1) * 0.05, 1.75);
     if (dt) penAt.lerp(tip, 1 - Math.exp(-dt * (busy ? 26 : 4)));
     else penAt.copy(tip);
     pencil.position.copy(penAt);
@@ -190,64 +191,59 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
     key.shadow.normalBias = 0.004 * size;
   }
 
-  // Chapter i, a fraction f of the way to the next one. Returns the side the words are on.
-  function pose(i, f, t, dt, phone) {
-    const s0 = STOPS[i],
-      s1 = STOPS[i + 1],
-      e = sr(f, 0, 1),
-      side = M.lerp(s0.side, s1.side, e),
+  // Everything between the spread being left and the one being opened.
+  function pose(t, dt, phone) {
+    const s0 = STOPS[from],
+      s1 = STOPS[to],
+      e = sr(f, 0, 0.8),
       rise = still ? 1 : sr(since, 0.5, 3.6);
     a.fromArray(s0.p).lerp(b.fromArray(s1.p), e);
     b.fromArray(s0.t).lerp(c.fromArray(s1.t), e);
-    a.y += Math.sin(e * Math.PI) * 0.6;
+    if (from !== to) a.y += Math.sin(e * Math.PI) * 0.6;
     // how far the book has opened into the globe
-    open = M.clamp(i === 0 ? Math.min(rise, 1 - f / 0.5) : i === LAST - 1 ? (f - 0.3) / 0.55 : 0, 0, 1);
+    open = to ? (from ? 0 : M.clamp(1 - f / 0.45, 0, 1)) : from ? M.clamp((f - 0.15) / 0.85, 0, 1) : rise;
     const lift = sr(open, 0, 0.75),
-      folded = open < 0.004;
+      folded = open < 0.004,
+      art = to || from;
     book.visible = folded;
     G.g.visible = !folded;
     book.position.set(0, 1.05 + Math.sin(t * 0.8) * 0.04 * (1 - lift), 0);
     book.rotation.set(0.3, sx * 0.06, Math.sin(t * 0.6) * 0.006);
-    if (i === 0) B.turn(f > 0.02 ? 1 : 0, 0);
-    else if (i === LAST - 1) B.turn(LAST - 1, 0);
-    else B.turn(i, M.clamp((f - 0.18) / 0.38, 0, 1));
-    const art = i === 0 ? (f > 0.02 ? 1 : 0) : LAST - 1;
-    if (art || since < 5) {
+    if (from && to) B.turn(from, to, M.clamp((f - 0.12) / 0.3, 0, 1));
+    else B.turn(art);
+    if (from !== to || since < 5) {
       G.u.tL.value = B.L[art];
       G.u.tR.value = B.R[art];
     }
-    sketching(i, f, dt, t, side);
+    sketching(dt, t);
     if (!folded) {
       G.g.position.set(0, M.lerp(book.position.y, 3.3 + Math.sin(t * 0.7) * 0.04, lift), M.lerp(0, -0.1, lift));
       G.g.scale.setScalar(M.lerp(1, 1.12, lift));
       G.update(dt, t, still, open, cam);
     }
-    const inside = Math.min(1, shown, LAST - shown);
+    const inside = M.lerp(from ? 1 : 0, to ? 1 : 0, e);
     if (phone) b.x = M.lerp(b.x, 0.9, inside);
     a.sub(b)
       .multiplyScalar(phone ? 1.62 * M.lerp(1, 0.93, inside) : Math.max(1, 1.5 / (W / H)))
       .add(b);
-    // past the last chapter the globe scrolls away with the page
-    if (past > 0) G.g.position.y += past * 2 * a.distanceTo(b) * Math.tan(M.degToRad(FOV / 2));
+    span = 2 * a.distanceTo(b) * Math.tan(M.degToRad(FOV / 2));
     light(focus.set(0, 2.2, 0), 4.6);
-    return side;
   }
 
   function frame(dt = 0) {
     const phone = W < 860,
       t = clock,
-      i = Math.min(Math.floor(shown), LAST - 1),
-      f = shown - i,
       gone = past > 1.15;
+    near.position.y = past * span; // the globe or the book scrolls away with the page
     near.updateMatrixWorld();
-    const side = pose(i, f, t, dt, phone);
+    pose(t, dt, phone);
     a.x += sx * 0.25;
     a.y -= sy * 0.12;
     cam.position.copy(a);
     cam.lookAt(b);
     cam.aspect = W / H;
     if (phone) cam.setViewOffset(W, H, 0, H * 0.16, W, H);
-    else cam.setViewOffset(W, H, side * W * 0.185, 0, W, H);
+    else cam.setViewOffset(W, H, -W * 0.185, 0, W, H);
     cam.updateProjectionMatrix();
     cam.updateMatrixWorld();
     if (dt) sky.update(t + 60);
@@ -301,18 +297,34 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
     last = now;
     clock += dt;
     since += dt;
-    const pace = dt * (1 + 2.5 * Math.max(0, Math.abs(prog - shown) - 1)); // hurry when the page has jumped several chapters
-    shown += M.clamp((prog - shown) * k, -pace, pace);
-    if (Math.abs(prog - shown) < 0.0005) shown = prog;
+    if (f < 1) f = Math.min(1, f + (dt / (to && !from ? 4.2 : to ? 3.8 : 2.6)) * (next === null ? 1 : 4));
+    if (f === 1 && next !== null) begin(next);
     sx += (mx - sx) * k;
     sy += (my - sy) * k;
     if (at && !(++tick % 10)) hover(); // the globe may have turned under a still pointer
     frame(Math.max(dt, 0.0001));
   }
 
+  // Open spread n from wherever the book is now. If it is busy, that finishes quickly first.
+  function begin(n) {
+    if (f < 1) {
+      next = n === to ? null : n;
+      return;
+    }
+    next = null;
+    if (n === to) return;
+    from = to;
+    to = n;
+    f = still ? 1 : 0;
+    if (still) {
+      from = to;
+      frame();
+    }
+  }
+
   // What is under the pointer: a label or marked place (id), or a point on the globe (n).
   function hit(x, y) {
-    if (open < 0.9 || past > 0.6) return null;
+    if (to || open < 0.9 || past > 0.6) return null;
     ray.setFromCamera({ x: (x / W) * 2 - 1, y: 1 - (y / H) * 2 }, cam);
     const label = ray.intersectObjects(G.tags.filter((o) => o.visible))[0];
     if (label) return { id: label.object.userData.id };
@@ -349,16 +361,16 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
       sky.px.value = px;
       frame(still ? 0 : 0.0001);
     },
-    // v runs from 0 to LAST through the chapters; beyond is how many screens the page has scrolled past them.
-    scroll(v, beyond = 0) {
-      const settled = past > 1.15 && beyond > 1.15;
-      prog = v;
-      past = beyond;
-      if (past > 1.15) shown = v;
-      if (still && !settled) {
-        shown = v;
-        frame();
-      }
+    // How many screens the page has scrolled.
+    scroll(v) {
+      const settled = past > 1.15 && v > 1.15;
+      past = v;
+      if (still && !settled) frame();
+    },
+    // Open a place by its id, or go back to the globe with no id.
+    show(id) {
+      name();
+      begin(Math.max(0, SPREADS.indexOf(id ?? null)));
     },
     pointer(x, y) {
       mx = x;
@@ -406,14 +418,14 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
     stop() {
       cancelAnimationFrame(raf);
     },
-    // Jump to an exact moment, for screenshots.
-    seek(t, v) {
+    // Jump to an exact moment between two spreads, for screenshots.
+    seek(t, n, m = n, at = 1) {
       cancelAnimationFrame(raf);
       clock = t;
       since = 9;
-      shown = prog = Math.max(0, v - 0.004);
+      [from, to, f, next] = [n, m, Math.max(0, at - 0.004), null];
       frame(0.001);
-      shown = prog = v;
+      f = at;
       penAt.copy(tip);
       frame(0.03);
       frame();

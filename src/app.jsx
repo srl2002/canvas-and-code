@@ -9,10 +9,10 @@ import { About, Art, Resume, Projects, Blog, Contact } from './pages.jsx';
 import { goTo } from './scroll.js';
 
 const NAV = [
-  ['about', 'About'],
   ['gallery', 'Art'],
   ['resume', 'Resume'],
   ['projects', 'Projects'],
+  ['about', 'About'],
   ['blogs', 'Blog'],
   ['contact', 'Connect'],
 ];
@@ -24,6 +24,7 @@ const Bars = () => (
 
 export function App({ site, posts }) {
   const [here, setHere] = useState(''),
+    [scrolled, setScrolled] = useState(false),
     [menu, setMenu] = useState(false);
   useEffect(() => {
     const seen = new IntersectionObserver(
@@ -34,7 +35,13 @@ export function App({ site, posts }) {
       { rootMargin: '-45% 0px -50% 0px' },
     );
     document.querySelectorAll('.sheet, .journey').forEach((e) => seen.observe(e));
-    return () => seen.disconnect();
+    const scroll = () => setScrolled(scrollY > 60);
+    scroll();
+    addEventListener('scroll', scroll, { passive: true });
+    return () => {
+      seen.disconnect();
+      removeEventListener('scroll', scroll);
+    };
   }, []);
   const go = (id) => (e) => {
     e.preventDefault();
@@ -48,10 +55,10 @@ export function App({ site, posts }) {
   return (
     <Theme theme={neutralTheme} mode="dark">
       <div className="page">
-        <a className="skip" href="#about" onClick={go('about')}>
-          Skip to about me
+        <a className="skip" href="#gallery" onClick={go('gallery')}>
+          Skip to my art
         </a>
-        <header data-solid={here && here !== 'home' ? '' : undefined}>
+        <header data-solid={scrolled ? '' : undefined}>
           <TopNav
             label="Main"
             heading={<TopNavHeading heading={site.name} headingHref="#home" onClick={go('home')} />}
@@ -81,10 +88,10 @@ export function App({ site, posts }) {
         <main>
           <Journey site={site} />
           <div className="pages">
-            <About about={site.about} />
             <Art art={site.art} instagram={site.links.Instagram} />
             <Resume site={site} />
             <Projects projects={site.projects} />
+            <About about={site.about} />
             <Blog posts={posts} />
             <Contact contact={site.contact} links={site.links} />
           </div>

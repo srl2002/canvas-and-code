@@ -1,6 +1,6 @@
 # Surabhi Lambe: travel sketchbook
 
-My portfolio. A leather sketchbook opens into a paper globe under the northern lights, folds into a page for each place I have sketched, and then carries on into paintings, resume, projects, blog and a contact form.
+My portfolio. A leather sketchbook opens into a paper globe under the northern lights. Pick a place and the globe folds into its page and draws it. Scroll down for art, resume, projects, about, blog and a contact form.
 
 **Live site:** [srl2002.github.io/canvas-and-code](https://srl2002.github.io/canvas-and-code/)
 
@@ -47,7 +47,7 @@ npm run build
 |---|---|
 | `src/pages.jsx`, `src/style.css` | The journal pages and their look |
 | `src/covers.jsx` | The drawings on empty art categories |
-| `src/journey.jsx` | The scrolling journey at the top |
+| `src/journey.jsx` | The globe and its places at the top |
 | `src/world/` | The northern lights, lake, book and globe |
 | `js/site.js`, `js/world.js`, `css/style.css` | Made by the build. Do not edit by hand |
 
