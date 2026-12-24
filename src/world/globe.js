@@ -36,7 +36,7 @@ function makeTags(ball) {
       x.textBaseline = 'middle';
       x.fillText(name, l + 35, 80);
     });
-    const o = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, depthTest: false, toneMapped: false }));
+    const o = new THREE.Sprite(new THREE.SpriteMaterial({ map, transparent: true, opacity: 0, depthTest: false, toneMapped: false }));
     o.scale.set(1.28, 0.31, 1);
     o.center.set(cx, cy);
     o.position.copy(ll(...PLACES[id], R * (id === 'north' ? 1.2 : 1.04)));
@@ -133,6 +133,7 @@ export function paperGlobe(world, art, sunDir) {
     }),
   );
   const tags = makeTags(ball);
+  let hot = null;
   const pg = new THREE.BufferGeometry();
   pg.setAttribute(
     'position',
@@ -169,8 +170,6 @@ export function paperGlobe(world, art, sunDir) {
   const tmp = new THREE.Object3D(),
     A = new THREE.Vector3(),
     B = new THREE.Vector3(),
-    Q = new THREE.Vector3(),
-    V = new THREE.Vector3(),
     list = [PLACES.north, PLACES.kerala, PLACES.jodhpur];
   const face = (v) => [-Math.atan2(v.x, v.z), M.clamp(Math.asin(v.y) * 0.9 - 0.42, -1.1, 1.1)];
   [yaw, pitch] = face(ll(62, 34, 1));
@@ -218,6 +217,13 @@ export function paperGlobe(world, art, sunDir) {
       vy = dx * 0.33;
       ty = null;
       idle = 0;
+    },
+    // the place whose name is showing, or null
+    name(id) {
+      hot = id;
+    },
+    idOf(solid) {
+      return ['north', 'jodhpur', 'kerala'][marks.findIndex((m) => m.userData.solid === solid)];
     },
     near(p) {
       const n = p.clone().normalize();
@@ -277,10 +283,12 @@ export function paperGlobe(world, art, sunDir) {
       }
       dots.count = n;
       dots.instanceMatrix.needsUpdate = true;
-      V.copy(cam.position).sub(ball.getWorldPosition(Q)).normalize();
+      // a name shows only while the pointer is on its place
       for (const o of tags) {
-        const q = B.copy(o.userData.n).transformDirection(ball.matrixWorld).dot(V);
-        o.material.opacity = M.smoothstep(q, 0.12, 0.34) * M.smoothstep(F, 0.95, 1);
+        const want = o.userData.id === hot && F > 0.95 ? 1 : 0;
+        o.material.opacity = still
+          ? want
+          : M.clamp(o.material.opacity + Math.sign(want - o.material.opacity) * Math.min(dt * 7, Math.abs(want - o.material.opacity)), 0, 1);
         o.visible = o.material.opacity > 0.01;
       }
       if (mine) {

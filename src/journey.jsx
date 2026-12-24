@@ -54,15 +54,23 @@ export function Journey({ site }) {
     const move = (e) => {
       if (e.pointerType === 'mouse') {
         world?.pointer((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
-        if (e.target === c) c.style.cursor = world?.over(e.clientX, e.clientY) ? 'grab' : '';
+        const on = e.target === c ? world?.over(e.clientX, e.clientY) : world?.over();
+        c.style.cursor = { place: 'pointer', globe: 'grab' }[on] || '';
       }
       world?.move(e.clientX, e.clientY);
     };
     const press = (e) => {
         if (world?.down(e.clientX, e.clientY)) c.setPointerCapture(e.pointerId);
       },
-      lift = (e) => world?.up(e.clientX, e.clientY),
-      drop = () => world?.up(-1, -1);
+      lift = (e) => {
+        world?.up(e.clientX, e.clientY);
+        if (e.pointerType !== 'mouse') world?.over();
+      },
+      drop = () => {
+        world?.up(-1, -1);
+        world?.over();
+      },
+      leave = () => world?.over();
     const boot = () => {
       if (off) return;
       try {
@@ -92,6 +100,7 @@ export function Journey({ site }) {
     c.addEventListener('pointerdown', press);
     c.addEventListener('pointerup', lift);
     c.addEventListener('pointercancel', drop);
+    c.addEventListener('pointerleave', leave);
     addEventListener('pointermove', move);
     addEventListener('scroll', scroll, { passive: true });
     addEventListener('resize', size);
@@ -110,6 +119,7 @@ export function Journey({ site }) {
       c.removeEventListener('pointerdown', press);
       c.removeEventListener('pointerup', lift);
       c.removeEventListener('pointercancel', drop);
+      c.removeEventListener('pointerleave', leave);
       removeEventListener('pointermove', move);
       removeEventListener('scroll', scroll);
       removeEventListener('resize', size);

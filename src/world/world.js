@@ -296,7 +296,7 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
         sky.px.value = 1;
       }
     }
-    const dt = Math.min((now - last) / 1000, 0.05),
+    const dt = M.clamp((now - last) / 1000, 0, 0.05), // the first frame can be stamped just before start()
       k = 1 - Math.exp(-dt * 4.5);
     last = now;
     clock += dt;
@@ -306,6 +306,7 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
     if (Math.abs(prog - shown) < 0.0005) shown = prog;
     sx += (mx - sx) * k;
     sy += (my - sy) * k;
+    if (at && !(++tick % 10)) hover(); // the globe may have turned under a still pointer
     frame(Math.max(dt, 0.0001));
   }
 
@@ -315,10 +316,27 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
     ray.setFromCamera({ x: (x / W) * 2 - 1, y: 1 - (y / H) * 2 }, cam);
     const label = ray.intersectObjects(G.tags.filter((o) => o.visible))[0];
     if (label) return { id: label.object.userData.id };
-    const h = ray.intersectObject(G.sphere)[0];
+    const h = ray.intersectObject(G.sphere)[0],
+      mark = ray.intersectObjects(G.marks.map((m) => m.userData.solid))[0];
+    if (mark && (!h || mark.distance < h.distance + 0.05)) return { id: G.idOf(mark.object) };
     if (!h) return null;
     const n = G.ball.worldToLocal(h.point.clone()).normalize();
     return { n, id: G.near(n) };
+  }
+
+  // Bring up the name of the place under the pointer.
+  let at = null,
+    hot = null,
+    tick = 0;
+  function name(id = null) {
+    if (id === hot) return;
+    G.name((hot = id));
+    if (still) frame();
+  }
+  function hover() {
+    const h = at && hit(...at);
+    name(h?.id);
+    return !h ? '' : h.id ? 'place' : 'globe';
   }
 
   return {
@@ -346,11 +364,15 @@ export function createWorld(canvas, { still = false, onVisit = () => {}, onOpen 
       mx = x;
       my = y;
     },
+    // The pointer is at x, y on the scene, or has left it. Says whether it is on a place, the globe or neither.
     over(x, y) {
-      return !!hit(x, y);
+      at = x === undefined ? null : [x, y];
+      return hover();
     },
     down(x, y) {
-      if (!hit(x, y)) return false;
+      const h = hit(x, y);
+      if (!h) return false;
+      name(h.id);
       down = { x, y, moved: 0 };
       return true;
     },
